@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Непослушный язычок</title>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fce7f3 0%, #fdf2f8 50%, #f3e8ff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #f472b6 0%, #f43f5e 50%, #8b5cf6 100%);
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .header-decor {
+      position: absolute;
+      font-size: 30px;
+      animation: pulse 1.5s infinite;
+    }
+    .header-decor:nth-child(1) { top: 10px; left: 20px; font-size: 40px; animation: bounce 2s infinite; }
+    .header-decor:nth-child(2) { top: 20px; right: 30px; }
+    .header-decor:nth-child(3) { bottom: 10px; left: 30%; font-size: 35px; animation: bounce 2s infinite 0.5s; }
+    .header-decor:nth-child(4) { bottom: 15px; right: 20px; animation: pulse 1.5s infinite 0.3s; }
+
+    .header-content {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .header-title {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      margin: 8px 0 0;
+    }
+    .header-subtitle {
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* Main */
+    .main {
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #374151;
+      text-align: center;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Product Card */
+    .product-card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transform: scale(1);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      margin-bottom: 12px;
+    }
+    .product-card.selected {
+      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.25), 0 0 0 2px #f43f5e;
+      border: 2px solid #f43f5e;
+    }
+    .product-accent {
+      position: absolute;
+      right: -20px;
+      top: -20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+    }
+    .product-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .product-info {
+      flex: 1;
+    }
+    .product-name {
+      font-weight: bold;
+      color: #1f2937;
+      font-size: 14px;
+      line-height: 1.3;
+      margin: 0 0 4px;
+    }
+    .product-desc {
+      color: #6b7280;
+      font-size: 12px;
+      margin: 0 0 8px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-age { background: #fce7f3; color: #db2777; }
+    .badge-lessons { background: #f3e8ff; color: #7c3aed; }
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .feature-tag {
+      font-size: 10px;
+      color: #9ca3af;
+      background: #f9fafb;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .price-tag {
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .selected-indicator {
+      color: #22c55e;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* Form Section */
+    .form-section {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .form-section::before,
+    .form-section::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+    .form-section::before {
+      top: -30px;
+      right: -30px;
+      width: 80px;
+      height: 80px;
+      background: #fce7f3;
+    }
+    .form-section::after {
+      bottom: -30px;
+      left: -30px;
+      width: 60px;
+      height: 60px;
+      background: #f3e8ff;
+    }
+
+    .form-content {
+      position: relative;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .form-input:focus {
+      border-color: #f472b6;
+    }
+
+    .summary {
+      background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-price {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #f472b6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #f472b6 0%, #f43f5e 50%, #8b5cf6 100%);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .submit-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Payment View */
+    .payment-view {
+      display: none;
+    }
+    .payment-view.active {
+      display: block;
+    }
+
+    .confirmation {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .confirmation p {
+      color: #047857;
+      font-weight: 500;
+      margin: 4px 0 0;
+    }
+
+    .payment-info {
+      background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 100%);
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid #c4b5fd;
+      margin-bottom: 12px;
+    }
+    .payment-method {
+      font-weight: bold;
+      color: #374151;
+      text-align: center;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .payment-detail {
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      margin-bottom: 8px;
+    }
+    .payment-detail-label {
+      color: #6b7280;
+      font-size: 11px;
+      margin: 0 0 2px;
+    }
+    .payment-detail-value {
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0;
+    }
+    .payment-amount {
+      background: linear-gradient(135deg, #f472b6, #8b5cf6);
+      border-radius: 8px;
+      padding: 12px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+      margin-top: 8px;
+    }
+    .payment-amount .label {
+      font-size: 11px;
+      opacity: 0.9;
+      margin: 0 0 4px;
+    }
+    .payment-amount .value {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .warning {
+      margin-top: 12px;
+      padding: 10px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .download-section {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid #6ee7b7;
+      margin-bottom: 12px;
+    }
+    .download-title {
+      font-weight: bold;
+      color: #374151;
+      text-align: center;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .download-link {
+      display: block;
+      padding: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      border-radius: 8px;
+      text-align: center;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+    .download-note {
+      text-align: center;
+      color: #6b7280;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .back-btn {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: #4b5563;
+      font-weight: 500;
+      font-size: 14px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Contact */
+    .contact-section {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .contact-title {
+      font-weight: bold;
+      color: #374151;
+      text-align: center;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #eff6ff;
+      color: #2563eb;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 500;
+      justify-content: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: linear-gradient(135deg, #f472b6 0%, #f43f5e 50%, #8b5cf6 100%);
+      padding: 16px;
+      text-align: center;
+    }
+    .footer-text {
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .decor-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 28px;
+      opacity: 0.5;
+    }
+
+    /* Animations */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .header {
+        padding: 16px;
+      }
+      .main {
+        padding: 12px;
+      }
+    }
+
+    /* Confetti */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-decor">🦋</div>
+    <div class="header-decor">🌸</div>
+    <div class="header-decor">🌼</div>
+    <div class="header-decor">🌷</div>
+    <div class="header-content">
+      <div style="font-size: 48px;">👶</div>
+      <h1 class="header-title">Непослушный язычок</h1>
+      <p class="header-subtitle">Развитие речи для ваших малышей! 🗣️</p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Products Section -->
+    <section>
+      <h2 class="section-title"><span>🎁</span> Наши курсы <span>🎁</span></h2>
+      <div id="products-container"></div>
+    </section>
+
+    <!-- Order Form -->
+    <section id="form-section" class="form-section" style="display: none;">
+      <div class="form-content">
+        <h2 class="section-title">📋 Заказать</h2>
+        <form id="order-form" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">👤 Ваше имя</label>
+            <input type="text" id="name" class="form-input" placeholder="Введите имя" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">📱 Телефон для связи</label>
+            <input type="tel" id="phone" class="form-input" placeholder="+7 (999) 000-00-00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">📧 Email (необязательно)</label>
+            <input type="email" id="email" class="form-input" placeholder="email@example.com">
+          </div>
+
+          <div class="summary">
+            <div class="summary-row">
+              <span>Выбранный курс:</span>
+              <span id="selected-course-name" style="font-weight: 600; color: #1f2937; font-size: 13px;"></span>
+            </div>
+            <div class="summary-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+              <span style="color: #4b5563; font-weight: 500;">Итого к оплате:</span>
+              <span id="total-price" class="total-price">0 ₽</span>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">🛒 Перейти к оплате</button>
+        </form>
+
+        <div id="payment-view" class="payment-view">
+          <div class="confirmation">
+            <span style="font-size: 24px;">✅</span>
+            <p>Заказ принят!</p>
+          </div>
+
+          <div class="payment-info">
+            <h3 class="payment-method">💳 Способ оплаты: СБП</h3>
+            <div class="payment-detail">
+              <p class="payment-detail-label">Получатель:</p>
+              <p class="payment-detail-value">ТБАНК</p>
+            </div>
+            <div class="payment-detail" id="phone-to-copy" style="cursor: pointer;" onclick="copyPhone()">
+              <p class="payment-detail-label">Номер телефона:</p>
+              <p class="payment-detail-value" style="font-size: 18px;">89174514776</p>
+            </div>
+            <div class="payment-amount">
+              <p class="label">Сумма к оплате:</p>
+              <p class="value" id="payment-amount">0 ₽</p>
+            </div>
+            <div class="warning">
+              ⚠️ После оплаты отправьте чек боту @Neposlyshniibot
+            </div>
+          </div>
+
+          <div class="download-section">
+            <h3 class="download-title">📥 Ссылка на материалы</h3>
+            <a id="download-link" href="#" target="_blank" class="download-link">📥 Скачать материалы</a>
+            <p class="download-note">Ссылка станет активна после подтверждения оплаты</p>
+          </div>
+
+          <button class="back-btn" onclick="resetForm()">← Вернуться к выбору</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact-section">
+      <h3 class="section-title">📞 Связаться с нами</h3>
+      <a href="https://t.me/Neposlyshniibot" target="_blank" class="contact-link">
+        <span>✈️</span>
+        <span>@Neposlyshniibot</span>
+      </a>
+    </section>
+
+    <div class="decor-footer">🦋 🌸 🌼 🌷 🌻 💐</div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="footer-text">© 2024 Непослушный язычок. Все права защищены. 🗣️</p>
+  </footer>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <script>
+    // Product data
+    const products = [
+      {
+        id: 1,
+        name: '📝 Стихи "Непослушный язычок"',
+        description: 'Веселые стихи для запуска речи. ПДФ формат',
+        price: 148,
+        link: 'https://cloud.mail.ru/public/rttC/2tdcQhgoo',
+        age: '0-3 года',
+        lessons: '',
+        features: ['📄 PDF формат', '🎵 Легко запоминаются', '👶 Для самых маленьких'],
+        color: 'from-pink-400 to-rose-500',
+        icon: '📝'
+      },
+      {
+        id: 2,
+        name: '🎶 Программа "Непослушный язычок"',
+        description: 'Логопедические песни для запуска речи малышей',
+        price: 299,
+        link: 'https://disk.yandex.ru/d/h9Ckv2pdskuz6Q',
+        age: '0-3 года',
+        lessons: '16 уроков по 2-3 минуты',
+        features: ['🎵 16 уроков', '⏱️ 2-3 минуты', '📁 Папки с файлами', '🎶 Логопедические песни'],
+        color: 'from-violet-400 to-purple-500',
+        icon: '🎶'
+      },
+      {
+        id: 3,
+        name: '🌟 Программа "Маленькие гении"',
+        description: 'Игровое изучение звуков алфавита для дошкольников',
+        price: 299,
+        link: 'https://cloud.mail.ru/public/D9UL/HdXXJrwuL',
+        age: '3-6 лет',
+        lessons: '31 урок по 5 минут',
+        features: ['🧩 31 урок', '⏱️ ~5 минут', '🎮 Игровая форма', '🔤 Все звуки алфавита'],
+        color: 'from-sky-400 to-cyan-500',
+        icon: '🌟'
+      }
+    ];
+
+    let selectedProduct = null;
+
+    // DOM Elements
+    const productsContainer = document.getElementById('products-container');
+    const formSection = document.getElementById('form-section');
+    const orderForm = document.getElementById('order-form');
+    const selectedCourseName = document.getElementById('selected-course-name');
+    const totalPriceEl = document.getElementById('total-price');
+    const paymentAmount = document.getElementById('payment-amount');
+    const downloadLink = document.getElementById('download-link');
+    const paymentView = document.getElementById('payment-view');
+
+    // Render products
+    function renderProducts() {
+      productsContainer.innerHTML = '';
+      products.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        if (selectedProduct && selectedProduct.id === product.id) {
+          card.classList.add('selected');
+        }
+
+        // Determine gradient colors
+        let bgStart, bgEnd;
+        if (product.color.includes('pink')) {
+          bgStart = '#f472b6';
+          bgEnd = '#f43f5e';
+        } else if (product.color.includes('violet')) {
+          bgStart = '#a78bfa';
+          bgEnd = '#8b5cf6';
+        } else {
+          bgStart = '#38bdf8';
+          bgEnd = '#0ea5e9';
+        }
+
+        card.innerHTML = `
+          <div class="product-accent" style="background: linear-gradient(135deg, ${bgStart}40, transparent);"></div>
+          <div style="display: flex; gap: 12px; position: relative;">
+            <div class="product-icon" style="background: linear-gradient(135deg, ${bgStart}, ${bgEnd});">
+              ${product.icon}
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">${product.name}</h3>
+              <p class="product-desc">${product.description}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;">
+                <span class="badge badge-age">👶 ${product.age}</span>
+                ${product.lessons ? `<span class="badge badge-lessons">📚 ${product.lessons}</span>` : ''}
+              </div>
+              <div class="features">
+                ${product.features.slice(0, 3).map(f => `<span class="feature-tag">${f}</span>`).join('')}
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;">
+              <div class="price-tag" style="background: linear-gradient(135deg, ${bgStart}, ${bgEnd});">
+                ${product.price} ₽
+              </div>
+              ${selectedProduct && selectedProduct.id === product.id ? '<span class="selected-indicator">✓ Выбрано</span>' : ''}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => selectProduct(product));
+        productsContainer.appendChild(card);
+      });
+    }
+
+    function selectProduct(product) {
+      selectedProduct = product;
+      renderProducts();
+      formSection.style.display = 'block';
+      selectedCourseName.textContent = product.name;
+      totalPriceEl.textContent = `${product.price} ₽`;
+      window.scrollTo({ top: formSection.offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      selectedProduct = null;
+      formSection.style.display = 'none';
+      orderForm.reset();
+      paymentView.classList.remove('active');
+      renderProducts();
+    }
+
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+
+      // Show payment view
+      paymentAmount.textContent = `${selectedProduct.price} ₽`;
+      downloadLink.href = selectedProduct.link;
+      paymentView.classList.add('active');
+      
+      // Trigger confetti
+      startConfetti();
+    });
+
+    function copyPhone() {
+      const phoneText = '89174514776';
+      navigator.clipboard.writeText(phoneText).then(() => {
+        // Optional: show feedback
+        const originalText = document.querySelector('#phone-to-copy .payment-detail-value').textContent;
+        document.querySelector('#phone-to-copy .payment-detail-value').textContent = 'скопировано!';
+        setTimeout(() => {
+          document.querySelector('#phone-to-copy .payment-detail-value').textContent = originalText;
+        }, 1500);
+      });
+    }
+
+    // Confetti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    const confetti = [];
+    const colors = ['#f472b6', '#f43f5e', '#8b5cf6', '#38bdf8', '#10b981'];
+
+    class Confetto {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = -10;
+        this.size = Math.random() * 10 + 5;
+        this.speed = Math.random() * 3 + 2;
+        this.angle = Math.random() * Math.PI * 2;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 5 - 2.5;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.shape = Math.random() > 0.5 ? 'circle' : 'rect';
+      }
+
+      update() {
+        this.y += this.speed;
+        this.rotation += this.rotationSpeed;
+        this.x += Math.sin(this.angle) * 0.5;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.fillStyle = this.color;
+        if (this.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        }
+        ctx.restore();
+      }
+    }
+
+    function createConfetti() {
+      for (let i = 0; i < 150; i++) {
+        confetti.push(new Confetto());
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        confetti[i].update();
+        confetti[i].draw();
+        if (confetti[i].y > canvas.height + 20) {
+          confetti.splice(i, 1);
+        }
+      }
+      if (confetti.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function startConfetti() {
+      createConfetti();
+      animateConfetti();
+    }
+
+    // Initialize
+    renderProducts();
+  </script>
+</body>
+</html>
+
